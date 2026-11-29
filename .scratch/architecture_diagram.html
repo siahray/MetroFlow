@@ -1,0 +1,310 @@
+<title>MetroFlow Architecture</title>
+<style>
+  /* Layout: nested-zone cloud diagram, left-to-right — clients -> edge -> client-facing layer -> single router -> backend domain services -> one shared database */
+  :root {
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --border: #335a9e;
+    --border-soft: #7ea0d6;
+    --fg: #0f1b2d;
+    --muted: #51607a;
+    --gold: #e8ab2e;
+    --gold-ring: #b97f0e;
+    --red: #d1353f;
+    --red-ring: #9c242c;
+    --blue: #2f6fd1;
+    --navy: #1c3b66;
+    --mono-bg: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0e16;
+      --panel: #121a28;
+      --border: #5584d6;
+      --border-soft: #33507e;
+      --fg: #e7edf6;
+      --muted: #8fa0ba;
+      --gold: #f0b73a;
+      --gold-ring: #c9941d;
+      --red: #e35b63;
+      --red-ring: #b7424a;
+      --blue: #5f9bf0;
+      --navy: #a9c6ef;
+      --mono-bg: #0e1620;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0e16;
+    --panel: #121a28;
+    --border: #5584d6;
+    --border-soft: #33507e;
+    --fg: #e7edf6;
+    --muted: #8fa0ba;
+    --gold: #f0b73a;
+    --gold-ring: #c9941d;
+    --red: #e35b63;
+    --red-ring: #b7424a;
+    --blue: #5f9bf0;
+    --navy: #a9c6ef;
+    --mono-bg: #0e1620;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Inter, system-ui, sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding-block: 2.5rem 3.5rem; }
+  h1 {
+    font-family: "Space Grotesk", Inter, system-ui, sans-serif;
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.1rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 0.25rem;
+    text-wrap: balance;
+  }
+  .sub { color: var(--muted); font-size: 0.95rem; margin: 0 0 2rem; max-width: 70ch; }
+  figure { margin: 0; }
+  .diagram-shell {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 1.25rem;
+    overflow-x: auto;
+  }
+  svg { display: block; width: 100%; height: auto; min-width: 960px; }
+  figcaption {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 0.9rem;
+    max-width: 78ch;
+  }
+  .note-row {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .note {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+    min-width: 0;
+  }
+  .note h3 {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+  }
+  .note p { margin: 0; font-size: 0.92rem; line-height: 1.5; }
+  .note code {
+    background: var(--mono-bg);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+</style>
+
+<div class="wrap">
+  <h1>MetroFlow system architecture</h1>
+  <p class="sub">Clients on the left, one shared Postgres database on the right. Everything in between is a single stateless FastAPI service — there is no service mesh, no per-domain datastore, and no message broker, so the diagram doesn't draw ones that don't exist.</p>
+
+  <figure class="diagram-shell">
+    <svg viewBox="0 0 1320 760" role="img" aria-label="MetroFlow architecture, drawn as nested zones. On the left, the Browser running the LGU admin portal and a Mobile device running the driver app each reach a Public Route over HTTPS and SSE. That route enters a single Vercel-hosted deployment zone. Inside it, a Client-Facing Layer contains the Admin Portal, a Driver App Foundation subsection with offline queue, SOS alerts, telemetry and report capture, and a Common Channel Services subsection with Auth (JWT and RBAC). All of that passes through one FastAPI Router to a Backend Services zone of five domain groups: Network and Routing, Hydrology and Hazards, Fleet and Dispatch, Reports and Moderation, and Sensors and SOS. Every one of those five, plus Auth directly, converges on a single Database zone holding one PostgreSQL with PostGIS instance — not a separate store per service.">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+        </marker>
+        <marker id="arrow-navy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--navy)"/>
+        </marker>
+      </defs>
+
+      <!-- outer: hosted deployment -->
+      <rect x="20" y="20" width="1280" height="720" rx="10" fill="none" stroke="var(--border)" stroke-width="1.6"/>
+      <text x="44" y="52" font-size="14" font-weight="700" letter-spacing="0.04em" fill="var(--border)">HOSTED DEPLOYMENT — VERCEL + SUPABASE</text>
+
+      <!-- clients -->
+      <g font-size="11.5" fill="var(--fg)">
+        <circle cx="90" cy="230" r="34" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="74" y="216" width="32" height="22" rx="2" fill="none" stroke="#3a2a06" stroke-width="2"/>
+        <line x1="90" y1="238" x2="90" y2="246" stroke="#3a2a06" stroke-width="2"/>
+        <line x1="80" y1="246" x2="100" y2="246" stroke="#3a2a06" stroke-width="2"/>
+        <text x="90" y="280" text-anchor="middle" font-weight="700">BROWSER</text>
+        <text x="90" y="295" text-anchor="middle" fill="var(--muted)">LGU dispatcher</text>
+
+        <circle cx="90" cy="400" r="34" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="80" y="384" width="20" height="32" rx="3" fill="none" stroke="#3a2a06" stroke-width="2"/>
+        <line x1="85" y1="408" x2="95" y2="408" stroke="#3a2a06" stroke-width="2"/>
+        <text x="90" y="450" text-anchor="middle" font-weight="700">MOBILE</text>
+        <text x="90" y="465" text-anchor="middle" fill="var(--muted)">field driver</text>
+      </g>
+
+      <path d="M124,230 L170,230" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M124,400 L170,320" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+      <!-- public route zone -->
+      <rect x="172" y="150" width="120" height="260" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="232" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">PUBLIC ROUTE</text>
+
+      <circle cx="232" cy="230" r="24" fill="none" stroke="var(--red)" stroke-width="2.2"/>
+      <path d="M223,230 a9,9 0 1 1 9,9" fill="none" stroke="var(--red)" stroke-width="2"/>
+      <path d="M232,221 l-4,4 l4,-4 l4,4" fill="none" stroke="var(--red)" stroke-width="2"/>
+      <text x="232" y="266" text-anchor="middle" font-size="10.5" fill="var(--muted)">TLS / HTTPS</text>
+
+      <circle cx="232" cy="330" r="24" fill="none" stroke="var(--blue)" stroke-width="2.2"/>
+      <path d="M220,334 Q232,312 244,334" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <path d="M220,326 Q232,340 244,326" fill="none" stroke="var(--blue)" stroke-width="2"/>
+      <text x="232" y="366" text-anchor="middle" font-size="10.5" fill="var(--muted)">SSE push</text>
+
+      <path d="M292,230 L330,230" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M330,250 L292,330" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+      <!-- client-facing layer zone -->
+      <rect x="330" y="70" width="330" height="610" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="345" y="92" font-size="12" font-weight="700" fill="var(--fg)">CLIENT-FACING LAYER</text>
+
+      <g>
+        <circle cx="420" cy="150" r="26" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="406" y="138" width="28" height="20" rx="2" fill="none" stroke="#3a2a06" stroke-width="2"/>
+        <line x1="420" y1="158" x2="420" y2="165" stroke="#3a2a06" stroke-width="2"/>
+        <text x="455" y="146" font-size="12" font-weight="700" fill="var(--fg)">Admin Portal</text>
+        <text x="455" y="162" font-size="10" fill="var(--muted)">metroflow-admin · Next.js</text>
+      </g>
+
+      <rect x="350" y="200" width="290" height="230" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.1" stroke-dasharray="3 3"/>
+      <text x="365" y="222" font-size="11" font-weight="700" fill="var(--fg)">DRIVER APP FOUNDATION</text>
+
+      <g font-size="10" fill="var(--muted)">
+        <circle cx="400" cy="270" r="22" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <path d="M391,270 h18 M391,264 h18 M391,276 h12" stroke="#3a2a06" stroke-width="1.8"/>
+        <text x="400" y="304" text-anchor="middle">Offline Queue</text>
+
+        <circle cx="490" cy="270" r="22" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <path d="M490,258 L497,278 L483,278 Z" fill="none" stroke="#3a2a06" stroke-width="1.8"/>
+        <circle cx="490" cy="274" r="1.6" fill="#3a2a06"/>
+        <text x="490" y="304" text-anchor="middle">SOS Alerts</text>
+
+        <circle cx="580" cy="270" r="22" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <circle cx="580" cy="270" r="4" fill="none" stroke="#3a2a06" stroke-width="1.6"/>
+        <path d="M580,262 v4 M580,274 v4 M572,270 h4 M584,270 h4" stroke="#3a2a06" stroke-width="1.6"/>
+        <text x="580" y="304" text-anchor="middle">Telemetry</text>
+
+        <circle cx="445" cy="350" r="22" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="436" y="341" width="18" height="18" rx="2" fill="none" stroke="#3a2a06" stroke-width="1.8"/>
+        <circle cx="445" cy="350" r="4" fill="none" stroke="#3a2a06" stroke-width="1.6"/>
+        <text x="445" y="384" text-anchor="middle">Report Capture</text>
+
+        <circle cx="535" cy="350" r="22" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <path d="M526,358 l9,-16 l9,16 z" fill="none" stroke="#3a2a06" stroke-width="1.8"/>
+        <text x="535" y="384" text-anchor="middle">Reroute Nav</text>
+      </g>
+
+      <rect x="350" y="450" width="290" height="110" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.1" stroke-dasharray="3 3"/>
+      <text x="365" y="472" font-size="11" font-weight="700" fill="var(--fg)">COMMON CHANNEL SERVICES</text>
+
+      <circle cx="420" cy="515" r="26" fill="var(--red)" stroke="var(--red-ring)" stroke-width="2"/>
+      <rect x="409" y="508" width="22" height="16" rx="2" fill="none" stroke="#3a0a0d" stroke-width="2"/>
+      <path d="M412,508 v-5 a8,8 0 0 1 16,0 v5" fill="none" stroke="#3a0a0d" stroke-width="2"/>
+      <text x="460" y="511" font-size="12" font-weight="700" fill="var(--fg)">Auth</text>
+      <text x="460" y="527" font-size="10" fill="var(--muted)">API-issued JWT · RBAC</text>
+
+      <!-- router -->
+      <path d="M660,150 L710,150" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M640,270 L710,255" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M420,515 L700,264" fill="none" stroke="var(--red)" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+      <circle cx="745" cy="255" r="40" fill="var(--blue)" stroke="var(--navy)" stroke-width="2.2"/>
+      <path d="M745,225 v14 M745,271 v14 M715,255 h14 M761,255 h14 M724,234 l10,10 M756,266 l10,10 M766,234 l-10,10 M734,266 l-10,10" stroke="#0b1a33" stroke-width="2.4"/>
+      <circle cx="745" cy="255" r="9" fill="none" stroke="#0b1a33" stroke-width="2.4"/>
+      <text x="745" y="312" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">FastAPI Router</text>
+      <text x="745" y="327" text-anchor="middle" font-size="10" fill="var(--muted)">one stateless service, no instance holds state</text>
+
+      <path d="M785,236 L845,160" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M785,244 L845,225" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M785,255 L845,290" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M785,266 L845,355" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+      <path d="M785,274 L845,420" fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#arrow)"/>
+
+      <!-- backend services zone -->
+      <rect x="845" y="100" width="260" height="440" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="860" y="122" font-size="12" font-weight="700" fill="var(--fg)">BACKEND SERVICES</text>
+
+      <g font-size="12" fill="var(--fg)">
+        <circle cx="900" cy="160" r="24" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <path d="M888,160 l7,-7 l7,7 l7,-7 M888,166 h22" stroke="#3a2a06" stroke-width="1.7" fill="none"/>
+        <text x="933" y="156" font-weight="700">Network &amp; Routing</text>
+        <text x="933" y="172" font-size="10" fill="var(--muted)">TD-A* search, clearance rules</text>
+
+        <circle cx="900" cy="225" r="24" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <path d="M900,212 q8,9 0,18 q-8,-9 0,-18" fill="none" stroke="#3a2a06" stroke-width="1.7"/>
+        <text x="933" y="221" font-weight="700">Hydrology &amp; Hazards</text>
+        <text x="933" y="237" font-size="10" fill="var(--muted)">SCS-CN sim, hazard zones</text>
+
+        <circle cx="900" cy="290" r="24" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="889" y="285" width="22" height="11" rx="2" fill="none" stroke="#3a2a06" stroke-width="1.7"/>
+        <circle cx="893" cy="298" r="2.8" fill="none" stroke="#3a2a06" stroke-width="1.5"/>
+        <circle cx="907" cy="298" r="2.8" fill="none" stroke="#3a2a06" stroke-width="1.5"/>
+        <text x="933" y="286" font-weight="700">Fleet &amp; Dispatch</text>
+        <text x="933" y="302" font-size="10" fill="var(--muted)">vehicles, assign → confirm</text>
+
+        <circle cx="900" cy="355" r="24" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <rect x="890" y="347" width="20" height="16" rx="2" fill="none" stroke="#3a2a06" stroke-width="1.6"/>
+        <path d="M894,347 v-4 a6,6 0 0 1 12,0 v4" fill="none" stroke="#3a2a06" stroke-width="1.6"/>
+        <text x="933" y="351" font-weight="700">Reports &amp; Moderation</text>
+        <text x="933" y="367" font-size="10" fill="var(--muted)">evidence desk, approve/reject/hold</text>
+
+        <circle cx="900" cy="420" r="24" fill="var(--gold)" stroke="var(--gold-ring)" stroke-width="2"/>
+        <circle cx="900" cy="420" r="4.5" fill="none" stroke="#3a2a06" stroke-width="1.6"/>
+        <path d="M900,410 v-4 M900,430 v4 M890,420 h-4 M910,420 h4" stroke="#3a2a06" stroke-width="1.6"/>
+        <text x="933" y="416" font-weight="700">Sensors &amp; SOS</text>
+        <text x="933" y="432" font-size="10" fill="var(--muted)">threshold breach, distress</text>
+      </g>
+
+      <path d="M924,160 L1105,478" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow-navy)"/>
+      <path d="M924,225 L1105,488" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow-navy)"/>
+      <path d="M924,290 L1105,498" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow-navy)"/>
+      <path d="M924,355 L1105,508" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow-navy)"/>
+      <path d="M924,420 L1105,518" fill="none" stroke="currentColor" stroke-width="1.2" marker-end="url(#arrow-navy)"/>
+
+      <!-- database zone -->
+      <rect x="1120" y="420" width="160" height="200" rx="8" fill="none" stroke="var(--border-soft)" stroke-width="1.3" stroke-dasharray="5 4"/>
+      <text x="1135" y="442" font-size="12" font-weight="700" fill="var(--fg)">DATABASE</text>
+
+      <g>
+        <path d="M1160,480 a40,10 0 1 0 80,0 v60 a40,10 0 1 1 -80,0 z" fill="none" stroke="var(--navy)" stroke-width="2.4"/>
+        <ellipse cx="1200" cy="480" rx="40" ry="10" fill="none" stroke="var(--navy)" stroke-width="2.4"/>
+      </g>
+      <text x="1200" y="575" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">PostgreSQL</text>
+      <text x="1200" y="590" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">+ PostGIS</text>
+      <text x="1200" y="606" text-anchor="middle" font-size="9.5" fill="var(--muted)">Supabase, single region</text>
+
+    </svg>
+
+    <figcaption>
+      Every arrow on the right converges on <strong>one</strong> database icon, not five. The reference style this diagram borrows usually gives each backend service its own datastore (Elasticsearch, CouchDB, MySQL…); MetroFlow genuinely doesn't work that way — Network &amp; Routing, Hydrology &amp; Hazards, Fleet &amp; Dispatch, Reports &amp; Moderation, Sensors &amp; SOS and Auth all read and write the same PostgreSQL + PostGIS instance. There is also no Kubernetes cluster or DNS layer underneath the router: the "FastAPI Router" box is one stateless serverless function on Vercel, duplicated on demand, not a mesh of pods.
+    </figcaption>
+  </figure>
+
+  <div class="note-row">
+    <div class="note">
+      <h3>What's genuinely true to the style</h3>
+      <p>Nested zones (deployment → client-facing layer → backend services → database), a single public ingress, and a dedicated auth channel that reaches the database directly — all of that matches MetroFlow's real shape.</p>
+    </div>
+    <div class="note">
+      <h3>What's deliberately different</h3>
+      <p>One database instead of four, one router instead of a Kube/DNS mesh, and no push-notification icon — MetroFlow has no push notification feature, so it isn't drawn as one.</p>
+    </div>
+    <div class="note">
+      <h3>Where the labels came from</h3>
+      <p>Each backend group name maps to a real module in <code>backend/main.py</code> (network, routing, simulation, reports, hazards, vehicles, telemetry, SOS, dispatch, sensors) — grouped for the diagram, not renamed.</p>
+    </div>
+  </div>
+</div>

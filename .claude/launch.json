@@ -8,10 +8,22 @@
       "port": 3000
     },
     {
+      "name": "metroflow-backend",
+      "runtimeExecutable": "/Users/siahray/Codes/Systems/MetroFlow/backend/venv/bin/uvicorn",
+      "runtimeArgs": ["main:app", "--reload", "--app-dir", "/Users/siahray/Codes/Systems/MetroFlow/backend"],
+      "port": 8000
+    },
+    {
       "name": "demo-assets",
       "runtimeExecutable": "python3",
       "runtimeArgs": ["-m", "http.server", "8743", "--directory", "/private/tmp/claude-501/-Users-siahray-Codes-Systems-MetroFlow/f9d9eead-6c32-476d-b026-7f539250b54f/scratchpad/metroflow-demo"],
       "port": 8743
+    },
+    {
+      "name": "evidence-render",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8744", "--directory", "/private/tmp/claude-501/-Users-siahray--claude-spares-spare-stbydQ/865ce86e-3f6d-42ab-8e8e-3c45dcc61f97/scratchpad/term_render"],
+      "port": 8744
     }
   ]
 }
