@@ -21,14 +21,14 @@ modelled LGU admin site. It does not approve implementation, cost, schedule or
 the outstanding scope. This is an academic capstone project, not an
 official LGU deployment; the LGU is a scenario user context and no endorsement,
 funding or data-sharing agreement is implied. The native Expo driver app is
-covered separately in [DRIVER_APP_BASELINE.md](DRIVER_APP_BASELINE.md).
+covered separately in [DRIVER_APP_BASELINE.md](DRIVER_APP_BASELINE.md)....
 
 > **Implementation status (27 October 2026).** This baseline is a design
 > specification, not a status report. The API gap tables further down were
 > written against the v1.2 baseline; authentication, SOS, hazard create/update/
 > publish and fleet endpoints have since been implemented. [api.md](../api.md)
 > §9 is the authoritative list of what exists, and [FSD.md](../FSD.md)
-> §Implementation Status records how far each screen is wired.
+> §Implementation Status records how far each screen is wired....
 
 > **Implementation status (8 November 2026).** The report-verification desk now
 > has the hold action, the duplicate target, location plausibility, the
