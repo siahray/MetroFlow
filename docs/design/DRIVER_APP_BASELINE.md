@@ -20,12 +20,12 @@ the native Expo driver app. It does not approve implementation, cost, schedule o
 the outstanding scope. This is an academic capstone project, not an
 official LGU deployment; the LGU and responder context is a scenario, and no
 endorsement, funding or data-sharing agreement is implied. The admin portal is
-covered separately in [ADMIN_UI_BASELINE.md](ADMIN_UI_BASELINE.md).
+covered separately in [ADMIN_UI_BASELINE.md](ADMIN_UI_BASELINE.md)....
 
 The supplied HTML/CSS is the **visual source of truth**. The FSD remains the
 **behavioural source of truth**. Where the two disagree, the FSD behaviour wins
 and the UI is adapted. Where the FSD is silent, the supplied UI is used and the
-gap is recorded below.
+gap is recorded below....
 
 > Stack change: the driver client moved from a Vite PWA to Expo SDK 58 / React
 > Native / Expo Router on 22 October 2026. The Vite prototype remains in git
