@@ -1,5 +1,5 @@
-fastapi>=0.165.0
-uvicorn[standard]>=0.54.0
+fastapi>=0.165.1
+uvicorn[standard]>=0.55.0
 sqlalchemy>=2.1.9
 alembic>=1.20.1
 psycopg2-binary>=2.9.13
@@ -8,14 +8,14 @@ geoalchemy2>=0.21.0
 # geoalchemy2.shape.to_shape, which needs Shapely installed.
 shapely>=2.2.0
 pydantic>=2.14.4
-pydantic-settings>=2.16.3
+pydantic-settings>=2.16.4
 # Loads backend/.env for the non-prefixed variables (DATABASE_URL, REDIS_URL).
 python-dotenv>=1.2.4
 # auth_utils signs and verifies session tokens with PyJWT (``import jwt``).
 # python-jose is a different library and does not provide that module name.
 PyJWT>=2.15.1
 # main.py hashes and verifies passwords with bcrypt directly, not through passlib.
-bcrypt>=5.0.0
+bcrypt>=5.1.0
 # Required by FastAPI for the multipart body on POST /api/v1/reports (a photo
 # plus its fields cannot be sent as JSON).
 python-multipart>=0.0.34
